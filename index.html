@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java LinkedHashMap Demo</title>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Lucide React icons as inline SVG components
+        const Play = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+        );
+
+        const Trash2 = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+            </svg>
+        );
+
+        const Code = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+        );
+
+        const Search = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+        );
+
+        const ArrowRight = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+        );
+
+        const Eye = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+        );
+
+        const Plus = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        );
+
+        const LinkedHashMapDemo = () => {
+            const [linkedMap, setLinkedMap] = useState([]);
+            const [output, setOutput] = useState([]);
+            const [searchKey, setSearchKey] = useState('');
+            const [searchResult, setSearchResult] = useState('');
+            const [activeTab, setActiveTab] = useState('visual');
+
+            const log = (message, type = 'info') => {
+                setOutput(prev => [...prev, { message, type, timestamp: Date.now() }]);
+            };
+
+            const runExample = () => {
+                setLinkedMap([]);
+                setOutput([]);
+                
+                log('// Creating LinkedHashMap<String, Integer>', 'comment');
+                log('Map<String, Integer> linkedMap = new LinkedHashMap<>();', 'code');
+                log('');
+                
+                log('// Insert key-value pairs (order is preserved)', 'comment');
+                
+                setTimeout(() => {
+                    setLinkedMap([{ key: 'banana', value: 20 }]);
+                    log('linkedMap.put("banana", 20);', 'code');
+                }, 300);
+                
+                setTimeout(() => {
+                    setLinkedMap(prev => [...prev, { key: 'apple', value: 10 }]);
+                    log('linkedMap.put("apple", 10);', 'code');
+                }, 600);
+                
+                setTimeout(() => {
+                    setLinkedMap(prev => [...prev, { key: 'grape', value: 30 }]);
+                    log('linkedMap.put("grape", 30);', 'code');
+                    log('');
+                    log('// Display the LinkedHashMap', 'comment');
+                    log('LinkedHashMap contents: {banana=20, apple=10, grape=30}', 'output');
+                    log('// Notice: Insertion order is preserved!', 'comment');
+                }, 900);
+            };
+
+            const addEntry = (key, value) => {
+                if (!key || !value) return;
+                
+                const existingIndex = linkedMap.findIndex(entry => entry.key === key);
+                if (existingIndex !== -1) {
+                    const newMap = [...linkedMap];
+                    newMap[existingIndex].value = parseInt(value) || value;
+                    setLinkedMap(newMap);
+                    log(`linkedMap.put("${key}", ${value}); // Updated existing key`, 'code');
+                } else {
+                    setLinkedMap(prev => [...prev, { key, value: parseInt(value) || value }]);
+                    log(`linkedMap.put("${key}", ${value});`, 'code');
+                }
+            };
+
+            const removeEntry = (key) => {
+                setLinkedMap(prev => prev.filter(entry => entry.key !== key));
+                log(`linkedMap.remove("${key}");`, 'code');
+            };
+
+            const searchEntry = () => {
+                const entry = linkedMap.find(e => e.key === searchKey);
+                if (entry) {
+                    setSearchResult(`Found: "${searchKey}" = ${entry.value}`);
+                    log(`linkedMap.get("${searchKey}") returns: ${entry.value}`, 'output');
+                } else {
+                    setSearchResult(`Key "${searchKey}" not found`);
+                    log(`linkedMap.get("${searchKey}") returns: null`, 'output');
+                }
+            };
+
+            const clearMap = () => {
+                setLinkedMap([]);
+                setOutput([]);
+                setSearchResult('');
+                log('linkedMap.clear();', 'code');
+            };
+
+            const LinkedListVisualization = () => {
+                if (linkedMap.length === 0) {
+                    return (
+                        <div className="flex items-center justify-center h-64 text-slate-400">
+                            <div className="text-center">
+                                <Code size={48} className="mx-auto mb-2 opacity-50" />
+                                <p>LinkedHashMap is empty</p>
+                                <p className="text-sm">Click "Run Example" to load sample data</p>
+                            </div>
+                        </div>
+                    );
+                }
+
+                return (
+                    <div className="p-6">
+                        <div className="mb-4 text-center">
+                            <div className="inline-block bg-purple-600/20 border border-purple-500 rounded-lg px-4 py-2">
+                                <p className="text-purple-300 text-sm font-semibold">Insertion Order Preserved</p>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-center justify-center flex-wrap gap-3">
+                            {linkedMap.map((entry, index) => (
+                                <React.Fragment key={entry.key}>
+                                    <div className="relative group">
+                                        <div className="absolute -top-3 -left-3 bg-purple-600 text-white text-xs font-bold rounded-full w-7 h-7 flex items-center justify-center z-10 border-2 border-slate-800">
+                                            {index + 1}
+                                        </div>
+                                        
+                                        <div
+                                            className="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white p-5 rounded-xl shadow-lg cursor-pointer hover:shadow-2xl transition-all hover:scale-105 border-2 border-emerald-400 min-w-[140px]"
+                                            onClick={() => removeEntry(entry.key)}
+                                        >
+                                            <div className="text-xs opacity-75 mb-1">Key</div>
+                                            <div className="text-lg font-bold mb-2">"{entry.key}"</div>
+                                            <div className="text-xs opacity-75">Value</div>
+                                            <div className="text-xl font-bold">{entry.value}</div>
+                                            
+                                            <div className="mt-2 text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                                                Click to remove
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    {index < linkedMap.length - 1 && (
+                                        <ArrowRight size={32} className="text-purple-400" />
+                                    )}
+                                </React.Fragment>
+                            ))}
+                        </div>
+
+                        <div className="mt-8 bg-slate-700/50 rounded-lg p-4">
+                            <h4 className="text-white font-semibold mb-3 text-center">Internal Structure</h4>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                {linkedMap.map((entry, index) => (
+                                    <div key={entry.key} className="bg-slate-600 rounded p-3 text-center">
+                                        <div className="text-xs text-slate-400 mb-1">Hash Bucket</div>
+                                        <div className="text-white font-mono text-sm mb-1">{entry.key}</div>
+                                        <div className="text-emerald-400 font-bold">{entry.value}</div>
+                                        <div className="text-xs text-purple-300 mt-1">→ Order: {index + 1}</div>
+                                    </div>
+                                ))}
+                            </div>
+                            <p className="text-xs text-slate-400 mt-3 text-center">
+                                Combines hash table for O(1) access + doubly-linked list for insertion order
+                            </p>
+                        </div>
+                    </div>
+                );
+            };
+
+            const JavaCodeView = () => {
+                return (
+                    <div className="bg-slate-900 p-6 rounded-lg font-mono text-sm overflow-auto h-96">
+                        <pre className="text-green-400">
+{`import java.util.Map;
+import java.util.LinkedHashMap;
+
+public class LinkedHashMapExample {
+    public static void main(String[] args) {
+        // Create a LinkedHashMap with String keys and Integer values
+        Map<String, Integer> linkedMap = new LinkedHashMap<>();
+        
+        // Insert key-value pairs (order is preserved)
+        linkedMap.put("banana", 20);
+        linkedMap.put("apple", 10);
+        linkedMap.put("grape", 30);
+        
+        // Display the LinkedHashMap
+        System.out.println("LinkedHashMap contents: " + linkedMap);
+        // Output: {banana=20, apple=10, grape=30}
+        // Notice: Order matches insertion order!
+        
+        // Common operations:
+        System.out.println(linkedMap.get("banana"));        // 20
+        System.out.println(linkedMap.containsKey("apple")); // true
+        System.out.println(linkedMap.size());               // 3
+        
+        // Iterate in insertion order
+        for (Map.Entry<String, Integer> entry : linkedMap.entrySet()) {
+            System.out.println(entry.getKey() + " = " + entry.getValue());
+        }
+        // Output:
+        // banana = 20
+        // apple = 10
+        // grape = 30
+    }
+}`}
+                        </pre>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="w-full min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6">
+                    <div className="max-w-7xl mx-auto">
+                        <div className="mb-6">
+                            <h1 className="text-4xl font-bold text-white mb-2">Java LinkedHashMap Demo</h1>
+                            <p className="text-slate-300">Combines hashing with a linked list to preserve insertion order</p>
+                            <div className="mt-2 flex gap-2 flex-wrap">
+                                <span className="bg-emerald-600/20 border border-emerald-500 text-emerald-300 px-3 py-1 rounded text-sm">
+                                    O(1) Access
+                                </span>
+                                <span className="bg-purple-600/20 border border-purple-500 text-purple-300 px-3 py-1 rounded text-sm">
+                                    Insertion Order Preserved
+                                </span>
+                                <span className="bg-blue-600/20 border border-blue-500 text-blue-300 px-3 py-1 rounded text-sm">
+                                    Predictable Iteration
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="flex gap-2 mb-4">
+                            <button
+                                onClick={() => setActiveTab('visual')}
+                                className={`px-4 py-2 rounded-t-lg font-medium transition-colors flex items-center gap-2 ${
+                                    activeTab === 'visual'
+                                        ? 'bg-slate-800 text-white border-t-2 border-emerald-500'
+                                        : 'bg-slate-800/50 text-slate-400 hover:text-white'
+                                }`}
+                            >
+                                <Eye size={18} />
+                                Interactive Demo
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('code')}
+                                className={`px-4 py-2 rounded-t-lg font-medium transition-colors flex items-center gap-2 ${
+                                    activeTab === 'code'
+                                        ? 'bg-slate-800 text-white border-t-2 border-emerald-500'
+                                        : 'bg-slate-800/50 text-slate-400 hover:text-white'
+                                }`}
+                            >
+                                <Code size={18} />
+                                Java Code
+                            </button>
+                        </div>
+
+                        {activeTab === 'visual' ? (
+                            <>
+                                <div className="bg-slate-800 rounded-lg p-4 mb-4 border border-slate-700">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                        <div className="bg-slate-700/50 p-4 rounded-lg">
+                                            <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                                                <Plus size={18} className="text-emerald-400" />
+                                                Add Entry
+                                            </h3>
+                                            <div className="flex gap-2">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Key (String)"
+                                                    id="addKey"
+                                                    className="flex-1 px-3 py-2 bg-slate-600 text-white rounded border border-slate-500 focus:outline-none focus:border-emerald-500"
+                                                />
+                                                <input
+                                                    type="number"
+                                                    placeholder="Value (Integer)"
+                                                    id="addValue"
+                                                    className="flex-1 px-3 py-2 bg-slate-600 text-white rounded border border-slate-500 focus:outline-none focus:border-emerald-500"
+                                                />
+                                                <button
+                                                    onClick={() => {
+                                                        const key = document.getElementById('addKey').value;
+                                                        const value = document.getElementById('addValue').value;
+                                                        if (key && value) {
+                                                            addEntry(key, value);
+                                                            document.getElementById('addKey').value = '';
+                                                            document.getElementById('addValue').value = '';
+                                                        }
+                                                    }}
+                                                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded transition-colors"
+                                                >
+                                                    Add
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-slate-700/50 p-4 rounded-lg">
+                                            <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                                                <Search size={18} className="text-blue-400" />
+                                                Search Entry
+                                            </h3>
+                                            <div className="flex gap-2">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Search by key..."
+                                                    value={searchKey}
+                                                    onChange={(e) => setSearchKey(e.target.value)}
+                                                    onKeyPress={(e) => e.key === 'Enter' && searchEntry()}
+                                                    className="flex-1 px-3 py-2 bg-slate-600 text-white rounded border border-slate-500 focus:outline-none focus:border-blue-500"
+                                                />
+                                                <button
+                                                    onClick={searchEntry}
+                                                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded transition-colors"
+                                                >
+                                                    Find
+                                                </button>
+                                            </div>
+                                            {searchResult && (
+                                                <div className="mt-2 px-3 py-2 bg-slate-600 text-slate-200 rounded text-sm">
+                                                    {searchResult}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="flex gap-3">
+                                        <button
+                                            onClick={runExample}
+                                            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded flex items-center gap-2 transition-colors"
+                                        >
+                                            <Play size={18} />
+                                            Run Example
+                                        </button>
+                                        <button
+                                            onClick={clearMap}
+                                            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded flex items-center gap-2 transition-colors"
+                                        >
+                                            <Trash2 size={18} />
+                                            Clear All
+                                        </button>
+                                        <div className="flex-1" />
+                                        <div className="px-4 py-2 bg-slate-700 text-slate-300 rounded text-sm">
+                                            Size: <span className="font-bold text-white">{linkedMap.length}</span> entries
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="bg-slate-800 rounded-lg border border-slate-700 mb-4">
+                                    <div className="bg-slate-700/50 px-4 py-2 border-b border-slate-600">
+                                        <h3 className="text-white font-semibold">LinkedHashMap Contents (Insertion Order)</h3>
+                                    </div>
+                                    <LinkedListVisualization />
+                                </div>
+
+                                <div className="bg-slate-800 rounded-lg border border-slate-700">
+                                    <div className="bg-slate-700/50 px-4 py-2 border-b border-slate-600 flex justify-between items-center">
+                                        <h3 className="text-white font-semibold">Console Output</h3>
+                                        <button
+                                            onClick={() => setOutput([])}
+                                            className="text-xs text-slate-400 hover:text-white transition-colors"
+                                        >
+                                            Clear
+                                        </button>
+                                    </div>
+                                    <div className="p-4 font-mono text-sm h-48 overflow-auto">
+                                        {output.length === 0 ? (
+                                            <div className="text-slate-500 italic">Console output will appear here...</div>
+                                        ) : (
+                                            output.map((item, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    className={`mb-1 ${
+                                                        item.type === 'comment'
+                                                            ? 'text-slate-500 italic'
+                                                            : item.type === 'code'
+                                                            ? 'text-green-400'
+                                                            : item.type === 'output'
+                                                            ? 'text-blue-400'
+                                                            : 'text-slate-300'
+                                                    }`}
+                                                >
+                                                    {item.message}
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="bg-slate-800 rounded-lg border border-slate-700">
+                                <JavaCodeView />
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<LinkedHashMapDemo />, document.getElementById('root'));
+    </script>
+</body>
+</html>
